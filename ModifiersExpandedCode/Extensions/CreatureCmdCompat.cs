@@ -11,6 +11,37 @@ namespace ModifiersExpanded.ModifiersExpandedCode.Extensions;
 
 public static class CreatureCmdCompat
 {
+    private static Func<PlayerChoiceContext, Creature, decimal, Task>? _loseMaxHpNoCardDelegate;
+
+    public static Task LoseMaxHpNoCard(PlayerChoiceContext context, Creature target, decimal amount)
+    {
+        _loseMaxHpNoCardDelegate ??= BuildLoseMaxHpNoCardDelegate();
+        return _loseMaxHpNoCardDelegate(context, target, amount);
+    }
+
+    private static Func<PlayerChoiceContext, Creature, decimal, Task> BuildLoseMaxHpNoCardDelegate()
+    {
+        var type = typeof(CreatureCmd);
+        var betaMethod = type.GetMethod(
+            "LoseMaxHp",
+            [typeof(PlayerChoiceContext), typeof(Creature), typeof(decimal), typeof(CardModel)]
+        );
+        if (betaMethod != null)
+        {
+            var call = (Func<PlayerChoiceContext, Creature, decimal, CardModel?, Task>)
+                betaMethod.CreateDelegate(typeof(Func<PlayerChoiceContext, Creature, decimal, CardModel?, Task>));
+            return (context, target, amount) => call(context, target, amount, null);
+        }
+
+        var mainMethod = type.GetMethod(
+            "LoseMaxHp",
+            [typeof(PlayerChoiceContext), typeof(Creature), typeof(decimal), typeof(bool)]
+        ) ?? throw new MissingMethodException(type.FullName, "LoseMaxHp");
+        var mainCall = (Func<PlayerChoiceContext, Creature, decimal, bool, Task>)
+            mainMethod.CreateDelegate(typeof(Func<PlayerChoiceContext, Creature, decimal, bool, Task>));
+        return (context, target, amount) => mainCall(context, target, amount, false);
+    }
+
     private static Func<
         PlayerChoiceContext,
         Creature,

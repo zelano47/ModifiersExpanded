@@ -9,7 +9,6 @@ using MegaCrit.Sts2.Core.Nodes;
 using MegaCrit.Sts2.Core.Nodes.GodotExtensions;
 using MegaCrit.Sts2.Core.Nodes.Screens.CustomRun;
 using MegaCrit.Sts2.Core.Nodes.Screens.MainMenu;
-using MegaCrit.Sts2.Core.Runs;
 using ModifiersExpanded.ModifiersExpandedCode.State;
 using ModifiersExpanded.ModifiersExpandedCode.UI;
 
@@ -24,13 +23,11 @@ public class CustomRunUiPatches
     /// <summary>
     /// Before a singleplayer custom run actually starts, snapshot the chosen modifiers.
     /// </summary>
-    [HarmonyPatch(typeof(NGame), nameof(NGame.StartNewSingleplayerRun))]
+    [HarmonyPatch(typeof(NCustomRunScreen), "StartNewSingleplayerRun")]
     public static class CaptureCustomRunModifiersPatch
     {
-        public static void Prefix(IReadOnlyList<ModifierModel> modifiers, GameMode gameMode)
+        public static void Prefix(IReadOnlyList<ModifierModel> modifiers)
         {
-            if (gameMode != GameMode.Custom)
-                return;
             PreviousRunModifiers.Modifiers = modifiers.ToList();
             MainFile.Logger.Info(
                 MainFile.CreateLogMessage(

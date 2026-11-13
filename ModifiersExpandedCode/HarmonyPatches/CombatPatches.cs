@@ -4,9 +4,9 @@ using MegaCrit.Sts2.Core.Combat;
 using MegaCrit.Sts2.Core.Entities.Creatures;
 using MegaCrit.Sts2.Core.Hooks;
 using MegaCrit.Sts2.Core.Models;
-using MegaCrit.Sts2.Core.Models.Singleton;
 using MegaCrit.Sts2.Core.Runs;
 using MegaCrit.Sts2.Core.ValueProps;
+using ModifiersExpanded.ModifiersExpandedCode.Extensions;
 using ModifiersExpanded.ModifiersExpandedCode.Modifiers;
 
 namespace ModifiersExpanded.ModifiersExpandedCode.HarmonyPatches;
@@ -14,12 +14,11 @@ namespace ModifiersExpanded.ModifiersExpandedCode.HarmonyPatches;
 public class CombatPatches
 {
     // Scale enemy block gains as if 2 players are present when LoneWolf is active.
-    [HarmonyPatch(
-        typeof(MultiplayerScalingModel),
-        nameof(MultiplayerScalingModel.ModifyBlockMultiplicative)
-    )]
+    [HarmonyPatch]
     public static class LoneWolfBlockScalingPatch
     {
+        public static MethodBase TargetMethod() => MultiplayerScalingCompat.ModifyBlockMultiplicative;
+
         public static void Postfix(Creature target, ValueProp props, ref decimal __result)
         {
             if (__result != 1m)
@@ -33,12 +32,10 @@ public class CombatPatches
                 return;
             if (!runState.Modifiers.Any(m => m is LoneWolf))
                 return;
-            __result =
-                2m
-                * MultiplayerScalingModel.GetMultiplayerScaling(
-                    target.CombatState?.Encounter,
-                    runState.CurrentActIndex
-                );
+            __result = MultiplayerScalingCompat.GetTwoPlayerBlockScaling(
+                target.CombatState?.Encounter,
+                runState.CurrentActIndex
+            );
         }
     }
 

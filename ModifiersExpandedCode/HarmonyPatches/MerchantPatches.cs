@@ -1,3 +1,4 @@
+using System.Reflection;
 using HarmonyLib;
 using MegaCrit.Sts2.Core.Entities.Cards;
 using MegaCrit.Sts2.Core.Entities.Players;
@@ -39,13 +40,28 @@ public class MerchantPatches
 
     // Body double removes attacks from the card pool. The merchant has hardcoded Attack-type slots
     // that would throw if the pool contains no attacks. Redirect those slots to Skill instead.
-    [HarmonyPatch(
-        typeof(CardFactory),
-        nameof(CardFactory.CreateForMerchant),
-        new[] { typeof(Player), typeof(IEnumerable<CardModel>), typeof(CardType) }
-    )]
+    [HarmonyPatch]
     public static class BodyDoubleMerchantAttackSlotPatch
     {
+        public static MethodBase TargetMethod() =>
+            typeof(CardFactory).GetMethod(
+                nameof(CardFactory.CreateForMerchant),
+                [
+                    typeof(Player),
+                    typeof(IEnumerable<CardModel>),
+                    typeof(IEnumerable<CardModel>),
+                    typeof(CardType),
+                ]
+            )
+            ?? typeof(CardFactory).GetMethod(
+                nameof(CardFactory.CreateForMerchant),
+                [typeof(Player), typeof(IEnumerable<CardModel>), typeof(CardType)]
+            )
+            ?? throw new MissingMethodException(
+                typeof(CardFactory).FullName,
+                nameof(CardFactory.CreateForMerchant)
+            );
+
         public static void Prefix(Player player, ref CardType type)
         {
             if (type != CardType.Attack)

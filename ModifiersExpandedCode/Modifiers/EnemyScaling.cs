@@ -2,9 +2,7 @@ using MegaCrit.Sts2.Core.Combat;
 using MegaCrit.Sts2.Core.Entities.Creatures;
 using MegaCrit.Sts2.Core.Models;
 using MegaCrit.Sts2.Core.Models.Powers;
-using MegaCrit.Sts2.Core.Models.Singleton;
 using MegaCrit.Sts2.Core.Rooms;
-using MegaCrit.Sts2.Core.ValueProps;
 using ModifiersExpanded.ModifiersExpandedCode.Extensions;
 using ModifiersExpanded.ModifiersExpandedCode.State;
 using ModifiersExpanded.ModifiersExpandedCode.Utils;
@@ -125,7 +123,7 @@ public class EnemyScaling : AzModifier
         // Default base PowerModel formula: amount * playerCount * GetMultiplayerScaling
         return amount
             * numPlayers
-            * MultiplayerScalingModel.GetMultiplayerScaling(
+            * MultiplayerScalingCompat.GetMultiplayerScaling(
                 combatState.Encounter,
                 combatState.RunState.CurrentActIndex
             );

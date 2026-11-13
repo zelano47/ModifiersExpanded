@@ -2,7 +2,6 @@ using MegaCrit.Sts2.Core.Combat;
 using MegaCrit.Sts2.Core.Entities.Creatures;
 using MegaCrit.Sts2.Core.Models;
 using MegaCrit.Sts2.Core.Models.Powers;
-using MegaCrit.Sts2.Core.Models.Singleton;
 using MegaCrit.Sts2.Core.Rooms;
 using ModifiersExpanded.ModifiersExpandedCode.Extensions;
 
@@ -96,7 +95,7 @@ public class LoneWolf : AzModifier
         // Default base PowerModel formula: amount * playerCount * GetMultiplayerScaling
         return amount
             * 2m
-            * MultiplayerScalingModel.GetMultiplayerScaling(
+            * MultiplayerScalingCompat.GetMultiplayerScaling(
                 combatState.Encounter,
                 combatState.RunState.CurrentActIndex
             );

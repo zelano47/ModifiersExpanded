@@ -1,6 +1,5 @@
 using BaseLib.Abstracts;
 using BaseLib.Utils;
-using MegaCrit.Sts2.Core.Commands;
 using MegaCrit.Sts2.Core.Entities.Players;
 using MegaCrit.Sts2.Core.Entities.Relics;
 using MegaCrit.Sts2.Core.GameActions.Multiplayer;
@@ -20,11 +19,10 @@ public class CursedHumidifier : AzRelic
         }
 
         Flash();
-        await CreatureCmd.LoseMaxHp(
+        await CreatureCmdCompat.LoseMaxHpNoCard(
             new ThrowingPlayerChoiceContext(),
             Owner.Creature,
-            5m,
-            isFromCard: false
+            5m
         );
     }
 
