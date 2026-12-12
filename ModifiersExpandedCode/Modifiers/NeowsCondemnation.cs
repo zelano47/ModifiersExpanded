@@ -8,6 +8,7 @@ using MegaCrit.Sts2.Core.Models;
 using MegaCrit.Sts2.Core.Models.Events;
 using MegaCrit.Sts2.Core.Nodes.Events;
 using ModifiersExpanded.ModifiersExpandedCode.Extensions;
+using ModifiersExpanded.ModifiersExpandedCode.HarmonyPatches;
 using ModifiersExpanded.ModifiersExpandedCode.Relics;
 
 namespace ModifiersExpanded.ModifiersExpandedCode.Modifiers;
@@ -91,7 +92,7 @@ public class NeowsCondemnation : AzModifier
     {
         var owner = neow.Owner ?? throw new InvalidOperationException("Neow has no event owner.");
         relic.Owner = owner;
-        return EventOption.FromRelic(
+        return NeowPatches.MarkNestedRelicOption(EventOption.FromRelic(
             relic,
             neow,
             async () =>
@@ -100,6 +101,6 @@ public class NeowsCondemnation : AzModifier
                 completionSource.SetResult();
             },
             $"NEOWS_CONDEMNATION.pages.INITIAL.options.{relic.Id.Entry}"
-        );
+        ));
     }
 }

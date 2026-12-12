@@ -14,6 +14,7 @@ using MegaCrit.Sts2.Core.Models.Events;
 using MegaCrit.Sts2.Core.Models.Relics;
 using MegaCrit.Sts2.Core.Nodes.Events;
 using ModifiersExpanded.ModifiersExpandedCode.Extensions;
+using ModifiersExpanded.ModifiersExpandedCode.HarmonyPatches;
 
 namespace ModifiersExpanded.ModifiersExpandedCode.Modifiers;
 
@@ -156,7 +157,7 @@ public class NeowsBlessing : AzModifier
             return original;
         }
         var relic = original.Relic!;
-        return new EventOption(
+        return NeowPatches.MarkNestedRelicOption(new EventOption(
             neow,
             async () =>
             {
@@ -167,6 +168,6 @@ public class NeowsBlessing : AzModifier
             original.Description,
             original.TextKey,
             original.HoverTips
-        ).WithRelic(relic);
+        ).WithRelic(relic));
     }
 }
